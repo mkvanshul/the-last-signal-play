@@ -19,7 +19,7 @@ h1{font-size:clamp(32px,7vw,64px);letter-spacing:8px;margin:0 0 8px;color:#d7fff
 #start button{margin-top:25px;background:#b7f2df;color:#06110f;border:0;padding:14px 28px;font-weight:bold;letter-spacing:2px;cursor:pointer}
 #touch{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));right:16px;display:none;gap:8px;z-index:6;touch-action:none}
 #touch button{pointer-events:auto;background:#102723dd;color:white;border:1px solid #8cc9b7;border-radius:50%;width:54px;height:54px;font-size:18px;touch-action:none}#touch .action{border-radius:14px;width:58px;height:42px;font-size:11px;letter-spacing:1px}
-@media(pointer:coarse){#touch{display:grid;grid-template-columns:82px 82px;column-gap:8px;row-gap:8px}#touch button{justify-self:center}#touch .action{width:82px;height:46px;font-size:9px;letter-spacing:.3px;white-space:nowrap;padding:0}#story{top:64px;left:12px;right:12px;max-width:none;font-size:12px;padding:10px 12px}#top{top:14px;left:12px;right:12px;font-size:10px;letter-spacing:1px}#bottom{top:auto;bottom:calc(190px + env(safe-area-inset-bottom));left:14px;right:190px;font-size:10px}#prompt{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:190px;text-align:left;font-size:10px}#cross{top:48%}}
+@media(pointer:coarse){#touch{display:grid;grid-template-columns:82px 82px;column-gap:8px;row-gap:8px}#touch button{justify-self:center}#touch .action{width:82px;height:46px;font-size:9px;letter-spacing:.3px;white-space:nowrap;padding:0}#story{top:64px;left:12px;right:12px;max-width:none;font-size:12px;padding:10px 12px}#top{top:14px;left:12px;right:12px;font-size:10px;letter-spacing:1px}#bottom{top:auto;bottom:calc(190px + env(safe-area-inset-bottom));left:14px;right:190px;font-size:10px}#prompt{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:190px;text-align:left;font-size:10px}#cross{top:48%}#prompt{display:none!important}#bottom{font-size:11px;line-height:1.35;max-width:190px}}
 </style>
 </head>
 <body>
@@ -27,7 +27,7 @@ h1{font-size:clamp(32px,7vw,64px);letter-spacing:8px;margin:0 0 8px;color:#d7fff
 <div id="hud"><div id="top"><span>THE LAST SIGNAL</span><span id="timer">04:00</span><span id="count">SIGNALS 0 / 3</span></div>
 <div id="story">Your sister's radio went silent in the forest. Three signal relays may reveal where she went. The voice on the radio knows your name.</div>
 <div id="cross"></div><div id="prompt">WASD MOVE · MOUSE LOOK · E INTERACT · SHIFT SPRINT · F FLASHLIGHT</div>
-<div id="bottom">Find the three glowing relay stones. Stay on the trail.<br>Headphones recommended · Click to capture mouse</div></div>
+<div id="bottom">Find all 3 signal relays. Stay on the trail.</div></div>
 <div id="touch"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button><button class="action" id="interactBtn">INTERACT</button><button class="action" id="lightBtn">LIGHT</button></div>
 <div id="start"><div class="panel"><div class="sub">A CINEMATIC SURVIVAL PROTOTYPE</div><h1>THE LAST<br>SIGNAL</h1><p>Something is following the light between the trees.<br>Find three relays before the signal dies.</p><button id="play">ENTER THE FOREST</button><p class="sub">BABYLON.JS · PROCEDURAL WORLD · REAL-TIME LIGHTING</p></div></div>
 <script>
