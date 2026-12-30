@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE LAST SIGNAL — Babylon.js</title>
+<style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#03070a;font-family:Arial,sans-serif}
+#renderCanvas{width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:#eaf5f2;text-shadow:0 2px 8px #000}
+#top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;gap:12px;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+#story{position:absolute;top:65px;left:20px;max-width:390px;padding:12px 15px;background:#061116b8;border-left:2px solid #70d6c4;font-size:14px;line-height:1.45}
+#prompt{position:absolute;bottom:100px;width:100%;text-align:center;font-size:14px;letter-spacing:1px}
+#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #bcebe2;border-radius:50%;transform:translate(-50%,-50%);opacity:.65}
+#bottom{position:absolute;bottom:18px;left:20px;font-size:12px;line-height:1.5;color:#b5c9c5}
+#start{position:fixed;inset:0;background:radial-gradient(ellipse at center,#142a2aee,#020608f5);color:#eaf5f2;display:grid;place-items:center;z-index:5}
+.panel{max-width:560px;padding:28px;text-align:center}
+h1{font-size:clamp(32px,7vw,64px);letter-spacing:8px;margin:0 0 8px;color:#d7fff5}
+.sub{color:#9dbab4;letter-spacing:3px;font-size:12px}
+#start button{margin-top:25px;background:#b7f2df;color:#06110f;border:0;padding:14px 28px;font-weight:bold;letter-spacing:2px;cursor:pointer}
+#touch{position:fixed;bottom:22px;right:18px;display:none;gap:8px;z-index:3}
+#touch button{pointer-events:auto;background:#102723aa;color:white;border:1px solid #8cc9b7;border-radius:50%;width:54px;height:54px;font-size:18px}
+@media(pointer:coarse){#touch{display:flex;flex-wrap:wrap;width:120px}#story{max-width:70%;font-size:12px}}
+</style>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+<div id="hud"><div id="top"><span>THE LAST SIGNAL</span><span id="timer">04:00</span><span id="count">SIGNALS 0 / 3</span></div>
+<div id="story">Your sister's radio went silent in the forest. Three signal relays may reveal where she went. The voice on the radio knows your name.</div>
+<div id="cross"></div><div id="prompt">WASD MOVE · MOUSE LOOK · E INTERACT · SHIFT SPRINT · F FLASHLIGHT</div>
+<div id="bottom">Find the three glowing relay stones. Stay on the trail.<br>Headphones recommended · Click to capture mouse</div></div>
+<div id="touch"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
+<div id="start"><div class="panel"><div class="sub">A CINEMATIC SURVIVAL PROTOTYPE</div><h1>THE LAST<br>SIGNAL</h1><p>Something is following the light between the trees.<br>Find three relays before the signal dies.</p><button id="play">ENTER THE FOREST</button><p class="sub">BABYLON.JS · PROCEDURAL WORLD · REAL-TIME LIGHTING</p></div></div>
+<script>
+window.__lastSignalStartRequested=false;window.__lastSignalBegin=null;
+window.__lastSignalTap=function(event){if(event){event.preventDefault();event.stopPropagation()}if(window.__lastSignalStartRequested)return;window.__lastSignalStartRequested=true;var b=document.getElementById('play');if(b)b.textContent='LOADING FOREST…';if(typeof window.__lastSignalBegin==='function')window.__lastSignalBegin()};
+window.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('play');if(!b)return;b.addEventListener('click',window.__lastSignalTap);b.addEventListener('pointerup',window.__lastSignalTap);b.addEventListener('touchend',window.__lastSignalTap,{passive:false})});
+</script>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script>
+window.addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT"){var b=document.getElementById("play");if(b){b.textContent="3D ENGINE FAILED TO LOAD";b.disabled=true}var p=document.querySelector("#start .panel p");if(p)p.textContent="Connect to the internet and reload the game. Babylon.js could not be downloaded."}},true);
+(async()=>{if(!window.BABYLON){var p=document.querySelector("#start .panel p");if(p)p.textContent="Babylon.js did not load. Check your internet connection and reload.";return}
+const canvas=document.getElementById("renderCanvas"),engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true});
+const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.008,.018,.022,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.018;scene.fogColor=new BABYLON.Color3(.025,.065,.065);
+const camera=new BABYLON.UniversalCamera("player",new BABYLON.Vector3(0,2,-12),scene);camera.attachControl(canvas,true);camera.speed=.24;camera.angularSensibility=3500;camera.minZ=.1;camera.inertia=.78;camera.keysUp=[87,38];camera.keysDown=[83,40];camera.keysLeft=[65,37];camera.keysRight=[68,39];camera.applyGravity=true;camera.checkCollisions=true;camera.ellipsoid=new BABYLON.Vector3(.6,1,.6);scene.gravity=new BABYLON.Vector3(0,-.25,0);
+const hemi=new BABYLON.HemisphericLight("moonFill",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.35;hemi.diffuse=new BABYLON.Color3(.22,.38,.42);
+const moon=new BABYLON.DirectionalLight("moon",new BABYLON.Vector3(-.4,-1,.3),scene);moon.position=new BABYLON.Vector3(20,35,-20);moon.intensity=1.1;const shadows=new BABYLON.ShadowGenerator(2048,moon);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.darkness=.55;
+const flashlight=new BABYLON.SpotLight("flashlight",camera.position,new BABYLON.Vector3(0,0,1),Math.PI/3,2,scene);flashlight.parent=camera;flashlight.position=new BABYLON.Vector3(0,-.15,.4);flashlight.direction=new BABYLON.Vector3(0,0,1);flashlight.intensity=5.2;flashlight.diffuse=new BABYLON.Color3(.75,.92,1);
+const groundMat=new BABYLON.PBRMaterial("wet earth",scene);groundMat.albedoColor=new BABYLON.Color3(.045,.075,.065);groundMat.roughness=.92;groundMat.metallic=.02;const ground=BABYLON.MeshBuilder.CreateGround("forest floor",{width:180,height:180,subdivisions:80},scene);ground.material=groundMat;ground.checkCollisions=true;ground.receiveShadows=true;
+const pathMat=new BABYLON.PBRMaterial("mud path",scene);pathMat.albedoColor=new BABYLON.Color3(.10,.12,.095);pathMat.roughness=1;const path=BABYLON.MeshBuilder.CreateGround("winding path",{width:5,height:100,subdivisions:40},scene);path.position.z=22;path.material=pathMat;path.rotation.y=.08;
+function mat(name,color,rough=1,metal=0){let m=new BABYLON.PBRMaterial(name,scene);m.albedoColor=color;m.roughness=rough;m.metallic=metal;return m}
+const bark=mat("dark bark",new BABYLON.Color3(.105,.075,.055)),leaf=mat("pine needles",new BABYLON.Color3(.025,.105,.085),.9),rockMat=mat("wet stone",new BABYLON.Color3(.10,.16,.16),.28,.25);
+const trunk=BABYLON.MeshBuilder.CreateCylinder("tree trunk prototype",{height:1,diameterTop:.23,diameterBottom:.48,tessellation:7},scene);trunk.material=bark;trunk.isVisible=false;
+const crown=BABYLON.MeshBuilder.CreateCylinder("pine crown prototype",{height:1.5,diameterTop:0,diameterBottom:1.8,tessellation:7},scene);crown.material=leaf;crown.isVisible=false;
+let seed=9127;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+for(let i=0;i<210;i++){let x=(rand()-.5)*125,z=(rand()-.5)*125;if(Math.abs(x)<5&&z>-30&&z<65)continue;let h=5+rand()*7;let t=trunk.createInstance("trunk"+i);t.isVisible=true;t.position.set(x,h/2-.2,z);t.scaling.set(.8+rand()*.7,h,.8+rand()*.7);t.checkCollisions=true;shadows.addShadowCaster(t);let c=crown.createInstance("crown"+i);c.isVisible=true;c.position.set(x,h*.83,z);c.scaling.set(.8+rand()*.6,h/1.5,.8+rand()*.6);shadows.addShadowCaster(c)}
+const rockProto=BABYLON.MeshBuilder.CreateIcoSphere("rock prototype",{radius:1,subdivisions:1},scene);rockProto.material=rockMat;rockProto.isVisible=false;for(let i=0;i<75;i++){let r=rockProto.createInstance("rock"+i);r.isVisible=true;r.position.set((rand()-.5)*100,.1,(rand()-.5)*110);r.scaling.set(.3+rand(),.2+rand()*.5,.3+rand())}
+const waterMat=new BABYLON.PBRMaterial("black water",scene);waterMat.albedoColor=new BABYLON.Color3(.008,.045,.055);waterMat.metallic=.35;waterMat.roughness=.12;waterMat.alpha=.88;const water=BABYLON.MeshBuilder.CreateGround("moon pool",{width:18,height:12,subdivisions:64},scene);water.position.set(12,.08,27);water.material=waterMat;waterMat.bumpTexture=new BABYLON.NoiseProceduralTexture("water ripples",256,scene);waterMat.bumpTexture.animationSpeedFactor=2;waterMat.bumpTexture.level=1.2;
+const glowMat=new BABYLON.StandardMaterial("relay glow",scene);glowMat.diffuseColor=new BABYLON.Color3(.02,.2,.17);glowMat.emissiveColor=new BABYLON.Color3(.1,1,.68);const relays=[];[[0,0,4],[-8,0,24],[9,0,48]].forEach(p=>{let pedestal=BABYLON.MeshBuilder.CreateCylinder("relay base",{height:.5,diameter:1.3},scene);pedestal.position.set(p[0],.25,p[2]);pedestal.material=rockMat;pedestal.checkCollisions=true;let orb=BABYLON.MeshBuilder.CreateSphere("signal relay",{diameter:.65,segments:16},scene);orb.position.set(p[0],1.2,p[2]);orb.material=glowMat;let light=new BABYLON.PointLight("relay light",orb.position,scene);light.diffuse=new BABYLON.Color3(.1,1,.6);light.intensity=1.5;light.range=9;relays.push({orb,light,done:false})});
+const glow=new BABYLON.GlowLayer("bloom",scene);glow.intensity=.65;const pipeline=new BABYLON.DefaultRenderingPipeline("cinematic",true,scene,[camera]);pipeline.bloomEnabled=true;pipeline.bloomThreshold=.72;pipeline.bloomWeight=.35;pipeline.bloomKernel=64;pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.25;pipeline.imageProcessing.exposure=1.15;pipeline.imageProcessing.colorGradingEnabled=false;
+const mist=new BABYLON.ParticleSystem("floating spores",1200,scene);mist.particleTexture=new BABYLON.Texture("https://playground.babylonjs.com/textures/flare.png",scene);mist.emitter=new BABYLON.Vector3(0,3,20);mist.minEmitBox=new BABYLON.Vector3(-45,0,-45);mist.maxEmitBox=new BABYLON.Vector3(45,15,65);mist.color1=new BABYLON.Color4(.35,.9,.72,.55);mist.color2=new BABYLON.Color4(.2,.45,.65,.2);mist.minSize=.025;mist.maxSize=.09;mist.minLifeTime=4;mist.maxLifeTime=9;mist.emitRate=100;mist.direction1=new BABYLON.Vector3(-.1,.05,-.1);mist.direction2=new BABYLON.Vector3(.1,.2,.1);mist.start();
+const scareMat=new BABYLON.StandardMaterial("shadow figure",scene);scareMat.diffuseColor=new BABYLON.Color3(.002,.008,.008);scareMat.emissiveColor=new BABYLON.Color3(.005,.015,.015);const figure=BABYLON.MeshBuilder.CreateCapsule("watcher",{height:3,radius:.38},scene);figure.material=scareMat;figure.position.set(0,1.5,36);figure.isVisible=false;
+let remaining=240,found=0,started=false,flashOn=true,ending=false;const timerEl=document.getElementById("timer"),countEl=document.getElementById("count"),story=document.getElementById("story"),prompt=document.getElementById("prompt");function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0")}let storyStage=0;
+scene.onBeforeRenderObservable.add(()=>{let dt=engine.getDeltaTime()/1000;if(!started||ending)return;remaining-=dt;timerEl.textContent=fmt(Math.max(0,remaining));if(remaining<=0){end(false);return}relays.forEach(r=>{if(!r.done){r.orb.position.y=1.2+Math.sin(performance.now()*.002)*.15;r.orb.rotation.y+=dt*.7}});if(found===1&&storyStage===0){story.textContent="A whisper slips through the static: “You came back.” You have never been here before.";storyStage=1;figure.isVisible=true}if(found===2&&storyStage===1){story.textContent="The radio crackles with your sister's voice. Then another voice answers from behind you.";storyStage=2;figure.position.copyFrom(camera.position.add(camera.getForwardRay().direction.scale(18)));figure.position.y=1.5}if(found>=1){let target=camera.position.add(camera.getForwardRay().direction.scale(18));figure.position.x+=(target.x-figure.position.x)*dt*.12;figure.position.z+=(target.z-figure.position.z)*dt*.12;figure.lookAt(camera.position)}});
+function end(win){ending=true;document.getElementById("start").style.display="grid";document.querySelector("#start h1").innerHTML=win?"SIGNAL<br>FOUND":"SIGNAL<br>LOST";document.querySelector("#start .panel p").innerHTML=win?"The radio goes quiet. A familiar voice whispers: “You came back.”<br><br>The opening message plays again.":"The forest swallows the last signal. Somewhere nearby, a radio clicks on.";document.getElementById("play").textContent="PLAY AGAIN"}
+function interact(){if(!started||ending)return;let best=null,dist=3.2;relays.forEach(r=>{let d=BABYLON.Vector3.Distance(camera.position,r.orb.position);if(!r.done&&d<dist){dist=d;best=r}});if(best){best.done=true;best.orb.material=mat("dead relay "+found,new BABYLON.Color3(.04,.08,.08));best.light.intensity=0;found++;countEl.textContent="SIGNALS "+found+" / 3";story.textContent=["The first relay wakes. A child's voice says: “Don't follow the lights.”","The second relay pulses. Your sister whispers: “It's wearing your shape.”","The final relay opens the channel. The voice at the start was yours."][found-1];if(found===3)setTimeout(()=>end(true),1800)}}
+window.addEventListener("keydown",e=>{if(e.code==="KeyE")interact();if(e.code==="KeyF"){flashOn=!flashOn;flashlight.intensity=flashOn?5.2:0}if(e.code==="ShiftLeft")camera.speed=.42});window.addEventListener("keyup",e=>{if(e.code==="ShiftLeft")camera.speed=.24});canvas.addEventListener("click",()=>{if(started&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.()});
+window.__lastSignalBegin=()=>{if(ending){location.reload();return}if(started)return;started=true;document.getElementById("start").style.display="none";camera.attachControl(canvas,true);if(!matchMedia("(pointer:coarse)").matches)canvas.requestPointerLock?.()};if(window.__lastSignalStartRequested)window.__lastSignalBegin();
+document.querySelectorAll("#touch button").forEach(b=>{let code=b.dataset.k.toUpperCase().charCodeAt(0);b.onpointerdown=()=>camera._keys.push(code);b.onpointerup=b.onpointercancel=()=>camera._keys=camera._keys.filter(k=>k!==code)});
+engine.runRenderLoop(()=>scene.render());window.addEventListener("resize",()=>engine.resize())
+})();
+</script>
+</body></html>
