@@ -9,17 +9,17 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#03070a;fon
 #hud{position:fixed;inset:0;pointer-events:none;color:#eaf5f2;text-shadow:0 2px 8px #000}
 #top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;gap:12px;font-size:13px;letter-spacing:2px;text-transform:uppercase}
 #story{position:absolute;top:65px;left:20px;max-width:390px;padding:12px 15px;background:#061116b8;border-left:2px solid #70d6c4;font-size:14px;line-height:1.45}
-#prompt{position:absolute;bottom:100px;width:100%;text-align:center;font-size:14px;letter-spacing:1px}
+#prompt{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:18px;right:18px;text-align:center;font-size:12px;letter-spacing:1px;line-height:1.5}
 #cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #bcebe2;border-radius:50%;transform:translate(-50%,-50%);opacity:.65}
-#bottom{position:absolute;bottom:18px;left:20px;font-size:12px;line-height:1.5;color:#b5c9c5}
+#bottom{position:absolute;top:118px;left:20px;right:20px;font-size:11px;line-height:1.5;color:#b5c9c5;max-width:340px}
 #start{position:fixed;inset:0;background:radial-gradient(ellipse at center,#142a2aee,#020608f5);color:#eaf5f2;display:grid;place-items:center;z-index:5}
 .panel{max-width:560px;padding:28px;text-align:center}
 h1{font-size:clamp(32px,7vw,64px);letter-spacing:8px;margin:0 0 8px;color:#d7fff5}
 .sub{color:#9dbab4;letter-spacing:3px;font-size:12px}
 #start button{margin-top:25px;background:#b7f2df;color:#06110f;border:0;padding:14px 28px;font-weight:bold;letter-spacing:2px;cursor:pointer}
-#touch{position:fixed;bottom:22px;right:18px;display:none;gap:8px;z-index:3}
-#touch button{pointer-events:auto;background:#102723aa;color:white;border:1px solid #8cc9b7;border-radius:50%;width:54px;height:54px;font-size:18px}
-@media(pointer:coarse){#touch{display:flex;flex-wrap:wrap;width:120px}#story{max-width:70%;font-size:12px}}
+#touch{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));right:16px;display:none;gap:8px;z-index:6;touch-action:none}
+#touch button{pointer-events:auto;background:#102723dd;color:white;border:1px solid #8cc9b7;border-radius:50%;width:54px;height:54px;font-size:18px;touch-action:none}#touch .action{border-radius:14px;width:58px;height:42px;font-size:11px;letter-spacing:1px}
+@media(pointer:coarse){#touch{display:grid;grid-template-columns:repeat(2,54px)}#story{top:64px;left:12px;right:12px;max-width:none;font-size:12px;padding:10px 12px}#top{top:14px;left:12px;right:12px;font-size:10px;letter-spacing:1px}#bottom{top:auto;bottom:calc(176px + env(safe-area-inset-bottom));left:14px;right:145px;font-size:10px}#prompt{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:145px;text-align:left;font-size:10px}#cross{top:48%}}
 </style>
 </head>
 <body>
@@ -28,7 +28,7 @@ h1{font-size:clamp(32px,7vw,64px);letter-spacing:8px;margin:0 0 8px;color:#d7fff
 <div id="story">Your sister's radio went silent in the forest. Three signal relays may reveal where she went. The voice on the radio knows your name.</div>
 <div id="cross"></div><div id="prompt">WASD MOVE · MOUSE LOOK · E INTERACT · SHIFT SPRINT · F FLASHLIGHT</div>
 <div id="bottom">Find the three glowing relay stones. Stay on the trail.<br>Headphones recommended · Click to capture mouse</div></div>
-<div id="touch"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
+<div id="touch"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button><button class="action" id="interactBtn">INTERACT</button><button class="action" id="lightBtn">LIGHT</button></div>
 <div id="start"><div class="panel"><div class="sub">A CINEMATIC SURVIVAL PROTOTYPE</div><h1>THE LAST<br>SIGNAL</h1><p>Something is following the light between the trees.<br>Find three relays before the signal dies.</p><button id="play">ENTER THE FOREST</button><p class="sub">BABYLON.JS · PROCEDURAL WORLD · REAL-TIME LIGHTING</p></div></div>
 <script>
 window.__lastSignalStartRequested=false;window.__lastSignalBegin=null;
@@ -65,7 +65,7 @@ function end(win){ending=true;document.getElementById("start").style.display="gr
 function interact(){if(!started||ending)return;let best=null,dist=3.2;relays.forEach(r=>{let d=BABYLON.Vector3.Distance(camera.position,r.orb.position);if(!r.done&&d<dist){dist=d;best=r}});if(best){best.done=true;best.orb.material=mat("dead relay "+found,new BABYLON.Color3(.04,.08,.08));best.light.intensity=0;found++;countEl.textContent="SIGNALS "+found+" / 3";story.textContent=["The first relay wakes. A child's voice says: “Don't follow the lights.”","The second relay pulses. Your sister whispers: “It's wearing your shape.”","The final relay opens the channel. The voice at the start was yours."][found-1];if(found===3)setTimeout(()=>end(true),1800)}}
 window.addEventListener("keydown",e=>{if(e.code==="KeyE")interact();if(e.code==="KeyF"){flashOn=!flashOn;flashlight.intensity=flashOn?5.2:0}if(e.code==="ShiftLeft")camera.speed=.42});window.addEventListener("keyup",e=>{if(e.code==="ShiftLeft")camera.speed=.24});canvas.addEventListener("click",()=>{if(started&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.()});
 window.__lastSignalBegin=()=>{if(ending){location.reload();return}if(started)return;started=true;document.getElementById("start").style.display="none";camera.attachControl(canvas,true);if(!matchMedia("(pointer:coarse)").matches)canvas.requestPointerLock?.()};if(window.__lastSignalStartRequested)window.__lastSignalBegin();
-document.querySelectorAll("#touch button").forEach(b=>{let code=b.dataset.k.toUpperCase().charCodeAt(0);b.onpointerdown=()=>camera._keys.push(code);b.onpointerup=b.onpointercancel=()=>camera._keys=camera._keys.filter(k=>k!==code)});
+document.querySelectorAll("#touch button[data-k]").forEach(b=>{let code=b.dataset.k.toUpperCase().charCodeAt(0);b.onpointerdown=e=>{e.preventDefault();if(!camera._keys.includes(code))camera._keys.push(code)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>camera._keys=camera._keys.filter(k=>k!==code)});document.getElementById("interactBtn").onclick=interact;document.getElementById("lightBtn").onclick=()=>{flashOn=!flashOn;flashlight.intensity=flashOn?5.2:0};
 engine.runRenderLoop(()=>scene.render());window.addEventListener("resize",()=>engine.resize())
 })();
 </script>
