@@ -46,6 +46,8 @@ const hemi=new BABYLON.HemisphericLight("moonFill",new BABYLON.Vector3(0,1,0),sc
 const moon=new BABYLON.DirectionalLight("moon",new BABYLON.Vector3(-.4,-1,.3),scene);moon.position=new BABYLON.Vector3(20,35,-20);moon.intensity=1.25;const shadows=new BABYLON.ShadowGenerator(2048,moon);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.darkness=.55;
 const flashlight=new BABYLON.SpotLight("flashlight",camera.position,new BABYLON.Vector3(0,0,1),Math.PI/3,2,scene);flashlight.parent=camera;flashlight.position=new BABYLON.Vector3(0,-.15,.4);flashlight.direction=new BABYLON.Vector3(0,0,1);flashlight.intensity=7;flashlight.diffuse=new BABYLON.Color3(.75,.92,1);
 
+function mat(name,color,rough=1,metal=0){let m=new BABYLON.PBRMaterial(name,scene);m.albedoColor=color;m.roughness=rough;m.metallic=metal;return m}
+let seed=9127;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const groundMat=new BABYLON.PBRMaterial("forest soil",scene);groundMat.albedoColor=new BABYLON.Color3(.12,.105,.075);groundMat.roughness=.98;
 const ground=BABYLON.MeshBuilder.CreateGround("forest floor",{width:180,height:180,subdivisions:100},scene);ground.material=groundMat;ground.checkCollisions=true;ground.receiveShadows=true;
 const dirtTex=new BABYLON.DynamicTexture("mottled earth",{width:512,height:512},scene,false);const dc=dirtTex.getContext();dc.fillStyle="#29251b";dc.fillRect(0,0,512,512);for(let n=0;n<9500;n++){let v=18+Math.floor(rand()*48);dc.fillStyle="rgba("+v+","+Math.floor(v*.83)+","+Math.floor(v*.58)+","+(.08+rand()*.22)+")";let x=rand()*512,y=rand()*512,s=1+rand()*5;dc.fillRect(x,y,s,s)}dirtTex.update();dirtTex.uScale=8;dirtTex.vScale=8;groundMat.albedoTexture=dirtTex;
