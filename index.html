@@ -19,7 +19,7 @@ h1{font-size:clamp(32px,7vw,64px);letter-spacing:8px;margin:0 0 8px;color:#d7fff
 #start button{margin-top:25px;background:#b7f2df;color:#06110f;border:0;padding:14px 28px;font-weight:bold;letter-spacing:2px;cursor:pointer}
 #touch{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));right:16px;display:none;gap:8px;z-index:6;touch-action:none}
 #touch button{pointer-events:auto;background:#102723dd;color:white;border:1px solid #8cc9b7;border-radius:50%;width:54px;height:54px;font-size:18px;touch-action:none}#touch .action{border-radius:14px;width:58px;height:42px;font-size:11px;letter-spacing:1px}
-@media(pointer:coarse){#touch{display:grid;grid-template-columns:repeat(2,54px)}#story{top:64px;left:12px;right:12px;max-width:none;font-size:12px;padding:10px 12px}#top{top:14px;left:12px;right:12px;font-size:10px;letter-spacing:1px}#bottom{top:auto;bottom:calc(176px + env(safe-area-inset-bottom));left:14px;right:145px;font-size:10px}#prompt{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:145px;text-align:left;font-size:10px}#cross{top:48%}}
+@media(pointer:coarse){#touch{display:grid;grid-template-columns:82px 82px;column-gap:8px;row-gap:8px}#touch button{justify-self:center}#touch .action{width:82px;height:46px;font-size:9px;letter-spacing:.3px;white-space:nowrap;padding:0}#story{top:64px;left:12px;right:12px;max-width:none;font-size:12px;padding:10px 12px}#top{top:14px;left:12px;right:12px;font-size:10px;letter-spacing:1px}#bottom{top:auto;bottom:calc(190px + env(safe-area-inset-bottom));left:14px;right:190px;font-size:10px}#prompt{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:190px;text-align:left;font-size:10px}#cross{top:48%}}
 </style>
 </head>
 <body>
