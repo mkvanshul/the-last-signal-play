@@ -86,8 +86,7 @@ const fernMat=mat("fern leaves",new BABYLON.Color3(.025,.12,.065),1);
 const logMoss=mat("fallen log moss",new BABYLON.Color3(.035,.085,.048),1);
 function stickBetween(name,a,b,r1,r2,material){
   const d=b.subtract(a),m=BABYLON.MeshBuilder.CreateCylinder(name,{height:d.length(),diameterTop:r2*2,diameterBottom:r1*2,tessellation:7},scene);
-  m.position.copyFrom(a.add(b).scale(.5));m.rotationQuaternion=BABYLON.Quaternion.FromUnitVectorsToRef?BABYLON.Quaternion.FromUnitVectorsToRef(BABYLON.Axis.Y,d.normalize(),BABYLON.Quaternion.Identity()):BABYLON.Quaternion.Identity();
-  if(!m.rotationQuaternion)m.lookAt(b);m.material=material;return m;
+  m.position.copyFrom(a.add(b).scale(.5));m.rotation.set(Math.atan2(d.z,d.y),0,-Math.atan2(d.x,Math.sqrt(d.y*d.y+d.z*d.z)));m.material=material;return m;
 }
 function needleCluster(pos,scale,material){
   const c=BABYLON.MeshBuilder.CreateSphere("irregular pine needle mass",{diameter:1,segments:7},scene);
@@ -118,7 +117,7 @@ for(let i=0;i<5;i++){
   const a=new BABYLON.Vector3(x,.48,z),b=new BABYLON.Vector3(x+(rand()-.5)*2,.34,z+len);
   const log=stickBetween("fallen mossy tree trunk",a,b,.32,.25,detailBark);log.checkCollisions=true;
   const cap=BABYLON.MeshBuilder.CreateCylinder("fresh broken log end",{height:.035,diameter:.52,tessellation:12},scene);
-  cap.position.copyFrom(b);cap.rotationQuaternion=log.rotationQuaternion;cap.material=branchBark;
+  cap.position.copyFrom(b);cap.rotation.copyFrom(log.rotation);cap.material=branchBark;
   for(let j=0;j<4;j++){const moss=needleCluster(a.add(new BABYLON.Vector3((rand()-.5)*.35,.24,(rand()-.5)*len)),.42,logMoss);moss.scaling.y=.22}
 }
 // Fern rosettes: curved, tapered fronds at ground level.
